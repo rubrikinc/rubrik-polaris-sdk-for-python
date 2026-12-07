@@ -39,14 +39,14 @@ def ec2_client(client, monkeypatch):
 
 
 def _export(client, **overrides):
-    args = dict(
-        snapshot_id="snap-1",
-        aws_account_number="123456789012",
-        aws_region="US_EAST_1",
-        aws_vpc="vpc-1",
-        aws_security_groups=["sg-1", "sg-2"],
-        aws_subnet="subnet-1",
-    )
+    args = {
+        "snapshot_id": "snap-1",
+        "aws_account_number": "123456789012",
+        "aws_region": "US_EAST_1",
+        "aws_vpc": "vpc-1",
+        "aws_security_groups": ["sg-1", "sg-2"],
+        "aws_subnet": "subnet-1",
+    }
     args.update(overrides)
     return client.submit_compute_export_ec2(**args)
 
