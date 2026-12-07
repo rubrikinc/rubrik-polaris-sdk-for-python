@@ -68,7 +68,7 @@ def _submit_compute_restore(self, snapshot_id=None, mutation_name=None,  should_
             return {'errors': result['errors'][0]['message']}
 
         results = []
-        if 'wait' in kwargs:
+        if kwargs.get('wait'):
             results = self._monitor_task(result)
 
         return results

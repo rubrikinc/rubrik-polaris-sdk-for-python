@@ -74,4 +74,4 @@ def submit_compute_restore_gce(self, snapshot_id, **kwargs):
     Returns:
         dict -- List of errors if any occurred during the restore
     """
-    return self._submit_compute_restore(snapshot_id=snapshot_id, mutation_name="compute_restore_gce")
+    return self._submit_compute_restore(snapshot_id=snapshot_id, mutation_name="compute_restore_gce", **kwargs)
