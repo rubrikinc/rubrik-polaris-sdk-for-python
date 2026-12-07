@@ -194,25 +194,23 @@ def submit_compute_export_ec2(self, snapshot_id=None, aws_account_number=None, a
         aws_security_group=aws_security_groups,
         snapshot_id=snapshot_id,
         aws_instance_name=aws_instance_name,
-        aws_instance_type=aws_instance_type,
-        copy_tags=copy_tags,
-        use_replica=use_replica
+        aws_instance_type=aws_instance_type
     )
 
     variables = {
         "snapshot_id": self.snapshot_id,
         "account_id": self.aws_account_map[aws_account_number]['id'],
-        "security_group_ids": self.aws_security_groups,
+        "security_group_ids": aws_security_groups,
         "subnet_id": self.aws_subnet,
         "region": self.aws_region,
         "instance_name": self.aws_instance_name,
         "instance_type": self.aws_instance_type,
-        "copy_tags": self.copy_tags,
-        "use_replica": self.use_replica
+        "copy_tags": copy_tags,
+        "use_replica": use_replica
         # Will need validations for these when requests come in.
         # "ssh_keypair_name":
         # "kms_key_id":
     }
 
-    result = self._submit_compute_export(self, mutation_name=self.mutation_name, variables=variables, wait=wait)
+    result = self._submit_compute_export(mutation_name=self.mutation_name, variables=variables, wait=wait)
     return result
