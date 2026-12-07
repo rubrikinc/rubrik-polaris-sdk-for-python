@@ -125,8 +125,9 @@ def _query_raw(self, raw_query, operation_name, variables, timeout):
         if 'errors' in resp and len(resp['errors']) > 0:
             error = resp['errors'][0]
             self.logger.error(error)
-            status_code = error['extensions']['code']
-            trace_id = error['extensions'].get('trace') if error['extensions']['trace'].get('traceId', "N/A") else "N/A"
+            extensions = error.get('extensions') or {}
+            status_code = extensions.get('code', raw_resp.status_code)
+            trace_id = (extensions.get('trace') or {}).get('traceId') or "N/A"
             if error.get('path'):
                 raise RequestException(ERROR_MESSAGES['REQUEST_ERROR_WITH_PATH'].format(
                     status_code,
