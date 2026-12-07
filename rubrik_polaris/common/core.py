@@ -246,20 +246,25 @@ def get_snapshots(self, snappable_id=None, recovery_point=None):
 
         if len(response) == 0:
             return {}
+        if recovery_point is None:
+            return response
+        if recovery_point == 'latest':
+            return response[0]
+
+        parsed_recovery_point = parse(recovery_point)
+        if parsed_recovery_point.tzinfo is None:
+            parsed_recovery_point = parsed_recovery_point.replace(tzinfo=tzlocal())
 
         snapshot_comparison = {}
         for snapshot in response:
-            if recovery_point != 'latest':
-                parsed_snapshot_date = parse(snapshot['date']).astimezone()
-                parsed_recovery_point = parse(recovery_point)
-                parsed_recovery_point = parsed_recovery_point.replace(tzinfo=tzlocal())
-                snapshot['date_local'] = parsed_snapshot_date.isoformat()
-                if parsed_snapshot_date >= parsed_recovery_point:
-                    snapshot_comparison[abs(parsed_recovery_point - parsed_snapshot_date)] = snapshot
+            parsed_snapshot_date = parse(snapshot['date']).astimezone()
+            snapshot['date_local'] = parsed_snapshot_date.isoformat()
+            if parsed_snapshot_date >= parsed_recovery_point:
+                snapshot_comparison[parsed_snapshot_date - parsed_recovery_point] = snapshot
 
-        if recovery_point != 'latest':
-            return snapshot_comparison[min(snapshot_comparison)][0]
-        return response[0]
+        if not snapshot_comparison:
+            return {}
+        return snapshot_comparison[min(snapshot_comparison)]
     except Exception:
         raise
 
