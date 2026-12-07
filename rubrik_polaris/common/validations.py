@@ -102,16 +102,22 @@ def _aws_regions_validation(self, test_variable=None):
 
 
 def _aws_instance_type_validation(self, test_variable=None):
-    instance_details = self.get_compute_ec2(object_id=self.snapshot_details['snappableId'])
     instance_types = self.get_enum_values(name="AwsNativeEc2InstanceType")
-    if not test_variable or test_variable not in instance_types:
-        self.instance_type = instance_details['instanceType']
+    if test_variable in instance_types:
+        return test_variable
+    instance_details = self.get_compute_ec2(object_id=self.snapshot_details['snappableId'])
+    return instance_details['instanceType']
 
 
 def _aws_instance_name_validation(self, test_variable=None):
+    if test_variable and test_variable != "NONE":
+        return test_variable
     instance_details = self.get_compute_ec2(object_id=self.snapshot_details['snappableId'])
-    if not test_variable:
-        self.instance_name = instance_details['instanceName']
+    return instance_details['instanceName']
+
+
+def _aws_region_validation(self, test_variable=None):
+    return _aws_regions_validation(self, test_variable=test_variable)
 
 
 def _aws_vpc_validation(self, test_variable=None):
