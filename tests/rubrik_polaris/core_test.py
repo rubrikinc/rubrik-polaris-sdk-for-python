@@ -70,3 +70,45 @@ def test_search_object_when_invalid_values_are_provided(client, first, severity,
         list_event_series(client, first=first, severity=severity, sort_order=sort_order)
     assert str(e.value) == error
 
+
+
+SNAPSHOTS = [
+    {"id": "s3", "date": "2024-03-01T00:00:00.000Z"},
+    {"id": "s2", "date": "2024-02-02T00:00:00.000Z"},
+    {"id": "s1", "date": "2024-01-01T00:00:00.000Z"},
+]
+
+
+@pytest.fixture()
+def snapshot_client(client, monkeypatch):
+    monkeypatch.setattr(client, "_query", lambda name, variables: [dict(s) for s in SNAPSHOTS])
+    return client
+
+
+def test_get_snapshots_recovery_point_returns_next_snapshot(snapshot_client):
+    assert snapshot_client.get_snapshots("obj", recovery_point="2024-01-15T00:00:00Z")["id"] == "s2"
+
+
+def test_get_snapshots_without_recovery_point_returns_all(snapshot_client):
+    assert [s["id"] for s in snapshot_client.get_snapshots("obj")] == ["s3", "s2", "s1"]
+
+
+def test_get_snapshots_latest_returns_first(snapshot_client):
+    assert snapshot_client.get_snapshots("obj", recovery_point="latest")["id"] == "s3"
+
+
+def test_get_snapshots_recovery_point_after_newest_returns_empty(snapshot_client):
+    assert snapshot_client.get_snapshots("obj", recovery_point="2025-01-01T00:00:00Z") == {}
+
+
+@pytest.mark.skipif(not hasattr(__import__("time"), "tzset"), reason="time.tzset is not available on Windows")
+def test_get_snapshots_keeps_recovery_point_timezone(snapshot_client, monkeypatch):
+    import time
+    monkeypatch.setenv("TZ", "Asia/Kolkata")
+    time.tzset()
+    try:
+        result = snapshot_client.get_snapshots("obj", recovery_point="2024-02-02T02:00:00Z")
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+    assert result["id"] == "s3"
